@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Parameter Dashboard</title>
+
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- CSS Styling -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7fbff;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 30px;
+    }
+    .icon-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 30px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .icon-card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .icon-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+    }
+    .icon-card i {
+      font-size: 60px;
+      color: #007acc;
+      margin-bottom: 10px;
+    }
+    .icon-card p {
+      margin: 0;
+      font-size: 18px;
+      color: #444;
+    }
+    #chartSection {
+      margin-top: 50px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      display: none; /* hidden until an icon is clicked */
+    }
+    #chartTitle {
+      font-size: 22px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    canvas {
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Škola XXX</h1>
+  <p>Kliknite na príslušnú ikonu pre zobrazenie detailu</p>
+
+  <!-- ICONS -->
+  <div class="icon-container">
+    <div class="icon-card" onclick="showChart('Temperature')">
+      <i class="fas fa-thermometer-half"></i>
+      <p>Temperature</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Humidity')">
+      <i class="fas fa-tint"></i>
+      <p>Humidity</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Pressure')">
+      <i class="fas fa-tachometer-alt"></i>
+      <p>Pressure</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Light')">
+      <i class="fas fa-lightbulb"></i>
+      <p>Light</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Sound')">
+      <i class="fas fa-volume-up"></i>
+      <p>Sound</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Speed')">
+      <i class="fas fa-gauge-high"></i>
+      <p>Speed</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Altitude')">
+      <i class="fas fa-mountain"></i>
+      <p>Altitude</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Location')">
+      <i class="fas fa-map-marker-alt"></i>
+      <p>Location</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Battery')">
+      <i class="fas fa-battery-half"></i>
+      <p>Battery</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Time')">
+      <i class="fas fa-clock"></i>
+      <p>Time</p>
+    </div>
+    <div class="icon-card" onclick="showChart('Data')">
+      <i class="fas fa-database"></i>
+      <p>Data</p>
+    </div>
+  </div>
+
+  <!-- CHART SECTION -->
+  <div id="chartSection">
+    <div id="chartTitle">Parameter Chart</div>
+    <canvas id="myChart"></canvas>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    let chart; // store chart instance
+
+    function showChart(parameter) {
+      document.getElementById('chartSection').style.display = 'block';
+      document.getElementById('chartTitle').innerText = parameter + " Chart";
+
+      // dummy data for each parameter
+      const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+      const data = {
+        "Temperature": [22, 25, 28, 26, 30, 32],
+        "Humidity": [60, 65, 70, 68, 72, 75],
+        "Pressure": [1008, 1012, 1010, 1005, 1015, 1018],
+        "Light": [200, 400, 600, 500, 700, 800],
+        "Sound": [30, 40, 35, 50, 45, 55],
+        "Speed": [10, 20, 15, 25, 30, 28],
+        "Altitude": [100, 200, 150, 300, 250, 350],
+        "Location": [1, 2, 3, 4, 3, 2], // placeholder
+        "Battery": [100, 95, 90, 85, 80, 75],
+        "Time": [1, 2, 3, 4, 5, 6], // placeholder
+        "Data": [500, 700, 800, 600, 900, 1000]
+      };
+
+      const chartData = {
+        labels: labels,
+        datasets: [{
+          label: parameter,
+          data: data[parameter],
+          borderColor: '#007acc',
+          backgroundColor: 'rgba(0, 122, 204, 0.3)',
+          fill: true,
+          tension: 0.3
+        }]
+      };
+
+      const config = {
+        type: 'line',
+        data: chartData,
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'top',
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false
+            }
+          }
+        }
+      };
+
+      // destroy old chart before creating new one
+      if (chart) {
+        chart.destroy();
+      }
+      chart = new Chart(document.getElementById('myChart'), config);
+    }
+  </script>
+
+</body>
+</html>
